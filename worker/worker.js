@@ -5,9 +5,11 @@ const ALLOWED_ORIGINS = [
   "http://localhost:8765",
   "http://localhost:8080"
 ];
-const MODEL = "gemini-flash-latest";
+// Fast model first; if it is busy or fails, try the next one.
+const MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"];
 const MAX_BODY = 4 * 1024 * 1024;   // 4 MB (images are resized to ~300 KB by the app)
 const LIMIT_PER_MIN = 12;            // requests per IP per minute (per Worker instance)
+const TIMEOUT_MS = 20000;
 const hits = new Map();
 
 function cors(origin) {
@@ -33,6 +35,23 @@ function rateLimited(ip) {
   if (hits.size > 5000) hits.clear();
   return arr.length > LIMIT_PER_MIN;
 }
+async function callModel(model, payload, key) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    });
+    return { status: r.status, text: await r.text() };
+  } catch (e) {
+    return { status: 504, text: JSON.stringify({ error: { message: "Upstream timeout" } }) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export default {
   async fetch(request, env) {
@@ -42,7 +61,7 @@ export default {
     if (request.method === "OPTIONS") {
       return allowed ? new Response(null, { status: 204, headers: cors(origin) }) : new Response(null, { status: 403 });
     }
-    if (request.method === "GET") return json(200, { ok: true, service: "menuhack-ai-proxy" }, allowed ? origin : null);
+    if (request.method === "GET") return json(200, { ok: true, service: "menuhack-ai-proxy", key: env.GEMINI_API_KEY ? "present" : "missing" }, allowed ? origin : null);
     if (request.method !== "POST") return json(405, { error: { message: "Method not allowed" } }, allowed ? origin : null);
     if (!allowed) return json(403, { error: { message: "Origin not allowed" } });
     if (!env.GEMINI_API_KEY) return json(500, { error: { message: "Server key not configured" } }, origin);
@@ -60,12 +79,12 @@ export default {
       contents: body.contents.slice(0, 2),
       generationConfig: { responseMimeType: "application/json" }
     };
-    const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-      body: JSON.stringify(payload)
-    });
-    const text = await upstream.text();
-    return new Response(text, { status: upstream.status, headers: { "Content-Type": "application/json", ...cors(origin) } });
+    let last;
+    for (const model of MODELS) {
+      last = await callModel(model, payload, env.GEMINI_API_KEY);
+      if (last.status === 200) break;
+      if (last.status === 400 || last.status === 403) break; // bad request or bad key: another model won't help
+    }
+    return new Response(last.text, { status: last.status, headers: { "Content-Type": "application/json", ...cors(origin) } });
   }
 };

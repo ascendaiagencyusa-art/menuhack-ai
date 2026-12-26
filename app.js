@@ -226,6 +226,7 @@
     const m = String((err && err.message) || err || "");
     if (/API key not valid|API_KEY_INVALID|401|403/i.test(m)) return "Your Gemini API key was rejected. Open 🔑 AI Setup to fix it, or switch to Demo Mode.";
     if (/429|quota|RESOURCE_EXHAUSTED/i.test(m)) return "Gemini free-tier limit reached for now. Wait a minute and try again.";
+    if (/abort/i.test(m)) return "The AI took too long to answer. Please try again.";
     if (/Failed to fetch|NetworkError|offline/i.test(m)) return "No connection. Check your internet and try again.";
     if (/SAFETY|blocked/i.test(m)) return "The AI couldn't process that request. Try describing the meal differently.";
     return "Something went wrong generating your hack. Please try again.";
@@ -271,14 +272,18 @@ Respond with ONLY this JSON (no markdown):
     if (useOwnKey) headers["x-goog-api-key"] = apiKey();
     const parts = [{ text: prompt }];
     if (image) parts.push({ inline_data: { mime_type: image.mime, data: image.base64 } });
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 30000);
     const res = await fetch(url, {
       method: "POST",
+      signal: ctrl.signal,
       headers,
       body: JSON.stringify({
         contents: [{ role: "user", parts }],
         generationConfig: { responseMimeType: "application/json" }
       })
     });
+    clearTimeout(timer);
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error((data.error && data.error.message) || `HTTP ${res.status}`);
     const cand = data.candidates && data.candidates[0];
@@ -354,7 +359,7 @@ Respond with ONLY this JSON (no markdown):
       upgrade: { name: "Crispy High-Protein Tortilla Pizzas", calories: 480, protein: 46, carbs: 40, fat: 15 },
       steps: ["Lay 2 high-protein low-carb tortillas on a tray and spread 3 tbsp pizza sauce across them.", "Top with 60g part-skim mozzarella, 40g turkey pepperoni and a pinch of oregano.", "Bake or air fry at 400°F / 200°C for 5–6 min until bubbling and crisp."],
       tip: "Blot turkey pepperoni and add chili flakes — you won't miss the regular kind." },
-    { re: /burrito|chipotle|taco|quesadilla|burrito bowl/i, mode: "restaurant",
+    { re: /burrito|chipotle/i, mode: "restaurant",
       original: { name: "Chicken burrito (rice, cheese, sour cream)", calories: 1050, protein: 55, carbs: 115, fat: 38 },
       upgrade: { name: "Double-Chicken Fajita Bowl", calories: 560, protein: 64, carbs: 52, fat: 11 },
       steps: ["\"Can I get a burrito bowl with double chicken and light white rice?\"", "\"Add black beans, fajita veggies, lettuce and both the tomato and green salsa.\"", "\"No cheese or sour cream, please — and a side of the hot salsa.\""],
