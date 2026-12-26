@@ -16,8 +16,8 @@ window.MENUHACK_CONFIG = {
   // OPTION A (best — auto-unlocks Pro the moment the subscription is approved):
   //   PayPal Developer Dashboard > Apps & Credentials > Live > your app > Client ID
   //   PayPal Business > Pay & Get Paid > Subscriptions > your plan > Plan ID (starts with "P-")
-  PAYPAL_CLIENT_ID: "",
-  PAYPAL_PLAN_ID: "",
+  PAYPAL_CLIENT_ID: "BAAzmam833uEoBB7x3JqAP8_7cY3Ozws8sXE9aPxDzeyEx5BkuLLrpfBZdWbSgIRAT-ExxyLl1Zi7wFJtc",
+  PAYPAL_PLAN_ID: "P-7R897251PB805705PNMXRYVY",
 
   // OPTION B: PayPal Hosted "Subscribe/Buy" button (needs PAYPAL_CLIENT_ID too).
   //   PayPal Business > Pay & Get Paid > PayPal Buttons > your button > Hosted Button ID
