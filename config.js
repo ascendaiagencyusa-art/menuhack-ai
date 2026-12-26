@@ -12,6 +12,9 @@ window.MENUHACK_CONFIG = {
   // Gemini model. "gemini-flash-latest" always points to Google's newest Flash model.
   GEMINI_MODEL: "gemini-flash-latest",
 
+  // Live AI for every visitor through your private Cloudflare Worker (key stays secret there).
+  AI_PROXY_URL: "https://menuhack-ai.ascendai-agency.workers.dev",
+
   // ---- PAYPAL (fill ONE of the 3 options below) ----------------------------
   // OPTION A (best — auto-unlocks Pro the moment the subscription is approved):
   //   PayPal Developer Dashboard > Apps & Credentials > Live > your app > Client ID

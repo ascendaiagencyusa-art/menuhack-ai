@@ -53,12 +53,16 @@ crypto.subtle.digest("SHA-256", new TextEncoder().encode("YOUR-NEW-CODE")).then(
 ```
 Paste the printed hash into `PRO_CODE_HASHES` in `config.js` (codes are case-insensitive; type them in CAPS when hashing).
 
-## Gemini key
-Users tap 🔑 → paste a free key from https://aistudio.google.com/app/apikey. The key is stored only in their browser. Model is set by `GEMINI_MODEL` (default `gemini-flash-latest`).
+## Live AI (Gemini)
+Every visitor gets live AI through a free Cloudflare Worker (`worker/worker.js`, deployed as `menuhack-ai` at https://menuhack-ai.ascendai-agency.workers.dev). The Gemini key is stored there as the secret `GEMINI_API_KEY` — never in this repo. The Worker only accepts requests from this site and rate-limits each visitor (12/min). If Gemini is busy, the app shows a quick estimate instead of an error.
+
+To change the key: Cloudflare dashboard → Workers & Pages → menuhack-ai → Settings → Variables and Secrets → `GEMINI_API_KEY`.
+
+Users can still paste their own key under 🔑 to use their personal quota.
 
 ## Honest limits
 - Pro status, scan counts and the vault live in the browser's localStorage — clearing site data resets them, and a technical user can bypass the paywall. For a stricter paywall, add a small server (e.g. Cloudflare Worker) that verifies PayPal subscriptions.
-- Visitors without their own Gemini key get Demo Mode results (curated examples + generic estimate). To give everyone live AI on *your* key, proxy the call through a Cloudflare Worker so the key is never exposed in the page.
+- Gemini's free tier has daily limits; heavy traffic falls back to quick estimates until the limit resets.
 
 ---
 Nutritional estimates and recipe swaps are for informational and culinary inspiration purposes only, not medical advice.

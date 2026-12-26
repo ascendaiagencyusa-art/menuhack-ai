@@ -6,6 +6,7 @@
     FREE_SCANS: 3,
     PRICE_LABEL: "$9.99/mo",
     GEMINI_MODEL: "gemini-flash-latest",
+    AI_PROXY_URL: "",
     PAYPAL_CLIENT_ID: "",
     PAYPAL_PLAN_ID: "",
     PAYPAL_HOSTED_BUTTON_ID: "",
@@ -48,6 +49,8 @@
   const scansUsed = () => Math.max(0, Number(store.get(K.used, 0)) || 0);
   const scansLeft = () => Math.max(0, CFG.FREE_SCANS - scansUsed());
   const apiKey = () => (store.get(K.key, "") || "").trim();
+  const proxyUrl = () => String(CFG.AI_PROXY_URL || "").trim();
+  const liveAI = () => !!(apiKey() || proxyUrl());
   const vault = () => { const v = store.get(K.vault, []); return Array.isArray(v) ? v : []; };
 
   // ---------- toast ----------
@@ -72,7 +75,7 @@
     });
     $("upgradeLabel").textContent = isPro() ? "PRO ✓" : `Upgrade Pro (${CFG.PRICE_LABEL})`;
     $("upgradeLabelShort").textContent = isPro() ? "PRO ✓" : "Go Pro";
-    const mode = apiKey() ? "🟢 Live AI (Gemini)" : "🟡 Instant Demo Mode";
+    const mode = liveAI() ? "🟢 Live AI" : "🟡 Instant Demo Mode";
     $("modePill").textContent = mode;
     $("modePillMobile").textContent = mode;
     const n = vault().length;
@@ -201,7 +204,12 @@
     setBusy(true);
     try {
       const input = isScan ? { image: state.image, note: $("scanNote").value.trim() } : { text };
-      const result = apiKey() ? await geminiHack(input) : await demoHack(input);
+      let result;
+      if (apiKey()) result = await geminiHack(input);
+      else if (proxyUrl()) {
+        try { result = await geminiHack(input); }
+        catch (e) { result = await demoHack(input); toast("AI is busy right now — showing a quick estimate"); }
+      } else result = await demoHack(input);
       const clean = normalize(result, isScan ? "Scanned menu / meal" : text);
       if (!isPro()) store.set(K.used, scansUsed() + 1);
       state.lastResult = clean;
@@ -257,12 +265,15 @@ Respond with ONLY this JSON (no markdown):
 
   async function callGemini(prompt, image) {
     const model = encodeURIComponent(CFG.GEMINI_MODEL || "gemini-flash-latest");
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+    const useOwnKey = !!apiKey();
+    const url = useOwnKey ? `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent` : proxyUrl();
+    const headers = { "Content-Type": "application/json" };
+    if (useOwnKey) headers["x-goog-api-key"] = apiKey();
     const parts = [{ text: prompt }];
     if (image) parts.push({ inline_data: { mime_type: image.mime, data: image.base64 } });
     const res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey() },
+      headers,
       body: JSON.stringify({
         contents: [{ role: "user", parts }],
         generationConfig: { responseMimeType: "application/json" }
@@ -401,7 +412,7 @@ Respond with ONLY this JSON (no markdown):
         "Replace creamy sauces, mayo or sour cream with seasoned 0% Greek yogurt or blended cottage cheese.",
         "Halve the starch (bread, rice, pasta, fries) and bulk the plate with crunchy veggies or a high-fiber swap."
       ],
-      tip: "Demo Mode estimate. Add a free Gemini key in 🔑 AI Setup for an exact, meal-specific hack."
+      tip: proxyUrl() ? "Quick estimate — try again in a minute for an exact, meal-specific AI hack." : "Demo Mode estimate. Add a free Gemini key in 🔑 AI Setup for an exact, meal-specific hack."
     };
   }
 
@@ -678,14 +689,14 @@ Respond with ONLY this JSON (no markdown):
   // ---------- API key ----------
   function openKeyModal() {
     $("apiKeyInput").value = apiKey();
-    $("keyStatus").textContent = apiKey() ? "Live AI is on." : "Currently in Instant Demo Mode.";
+    $("keyStatus").textContent = apiKey() ? "Using your own key." : (proxyUrl() ? "Live AI is already on for everyone — a personal key is optional." : "Currently in Instant Demo Mode.");
     $("keyStatus").className = "mt-2 text-xs text-zinc-400";
     openModal("keyModal");
   }
   async function saveKey() {
     const k = $("apiKeyInput").value.trim();
     const st = $("keyStatus");
-    if (!k) { st.textContent = "Paste your key first, or tap “Use Demo Mode”."; return; }
+    if (!k) { st.textContent = "Paste your key first."; return; }
     st.textContent = "Testing key…"; st.className = "mt-2 text-xs text-zinc-400";
     try {
       const model = encodeURIComponent(CFG.GEMINI_MODEL || "gemini-flash-latest");
@@ -707,7 +718,7 @@ Respond with ONLY this JSON (no markdown):
     $("apiKeyInput").value = "";
     renderBadges();
     closeModal("keyModal");
-    toast("Instant Demo Mode on");
+    toast(proxyUrl() ? "Using MenuHack's built-in AI" : "Instant Demo Mode on");
   }
 
   // ---------- wire up ----------
