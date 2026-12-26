@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" class="bg-zinc-950">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>MenuHack AI — Cheat Codes for Your Favorite Foods</title>
+  <meta name="description" content="Turn comfort food, fast-food orders and restaurant menus into higher-protein, lower-calorie upgrades — without giving up the foods you love." />
+  <meta name="theme-color" content="#09090b" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <!-- iOS "Add to Home Screen" -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MenuHack" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <!-- Social -->
+  <meta property="og:title" content="MenuHack AI" />
+  <meta property="og:description" content="Cheat codes for your favorite foods: more protein, fewer calories." />
+  <meta property="og:image" content="icons/icon-512.png" />
+
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    html, body { -webkit-tap-highlight-color: transparent; }
+    body { padding-bottom: env(safe-area-inset-bottom); }
+    .glow { box-shadow: 0 0 0 1px rgba(16,185,129,.35), 0 10px 40px -10px rgba(16,185,129,.45); }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+    .chip-scroll { scrollbar-width: none; }
+    .fade-in { animation: fade .35s ease-out both; }
+    @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .shimmer { background: linear-gradient(90deg, #18181b 0%, #27272a 50%, #18181b 100%); background-size: 200% 100%; animation: sh 1.2s linear infinite; }
+    @keyframes sh { to { background-position: -200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .fade-in, .shimmer { animation: none; } }
+    .drawer { transition: transform .3s ease; }
+  </style>
+</head>
+<body class="min-h-screen bg-zinc-950 text-zinc-100 font-sans antialiased">
+  <div class="mx-auto max-w-2xl px-4">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-30 -mx-4 px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-3 bg-zinc-950/85 backdrop-blur border-b border-zinc-800/70">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <img src="icons/icon.svg" alt="" class="h-9 w-9 rounded-xl" />
+          <div class="min-w-0">
+            <div class="whitespace-nowrap font-extrabold tracking-tight leading-none text-lg">MenuHack <span class="text-emerald-400">AI</span></div>
+            <div class="hidden sm:block text-[11px] text-zinc-400 leading-tight">Cheat codes for your cravings</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span id="scanBadge" class="hidden sm:inline-flex items-center rounded-full border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-xs font-semibold text-zinc-200">Free Scans Left: 3/3</span>
+          <button id="vaultBtn" aria-label="Open My Cheat-Code Vault" class="relative grid h-9 w-9 place-items-center rounded-xl border border-zinc-800 bg-zinc-900 hover:bg-zinc-800">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+            <span id="vaultCount" class="hidden absolute -right-1 -top-1 min-w-[18px] rounded-full bg-emerald-500 px-1 text-center text-[10px] font-bold leading-[18px] text-zinc-950">0</span>
+          </button>
+          <button id="settingsBtn" aria-label="API key setup" class="grid h-9 w-9 place-items-center rounded-xl border border-zinc-800 bg-zinc-900 hover:bg-zinc-800">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+          </button>
+          <button id="upgradeBtn" class="whitespace-nowrap rounded-xl bg-gradient-to-r from-emerald-400 to-lime-300 px-3 py-2 text-xs font-extrabold text-zinc-950 shadow-lg shadow-emerald-500/20 hover:brightness-110">
+            <span id="upgradeLabel" class="hidden sm:inline">Upgrade Pro ($9.99/mo)</span><span id="upgradeLabelShort" class="sm:hidden">Go Pro</span>
+          </button>
+        </div>
+      </div>
+      <div class="mt-2 flex items-center justify-between sm:hidden">
+        <span id="scanBadgeMobile" class="inline-flex items-center rounded-full border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-xs font-semibold text-zinc-200">Free Scans Left: 3/3</span>
+        <span id="modePillMobile" class="text-[11px] text-zinc-400"></span>
+      </div>
+    </header>
+
+    <main class="pt-5 pb-10">
+      <!-- HERO -->
+      <section class="mb-5">
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight leading-[1.05]">Keep the food you love.<br/><span class="bg-gradient-to-r from-emerald-400 to-lime-300 bg-clip-text text-transparent">Hack the macros.</span></h1>
+        <p class="mt-2 text-sm text-zinc-400">Type your go-to order or snap a menu. Get a higher-protein, lower-calorie upgrade in seconds.</p>
+        <div class="mt-2 flex items-center gap-2 text-[11px]">
+          <span id="modePill" class="hidden sm:inline-flex rounded-full bg-zinc-900 border border-zinc-800 px-2 py-0.5 text-zinc-400"></span>
+        </div>
+      </section>
+
+      <!-- TABS -->
+      <div class="grid grid-cols-2 gap-1 rounded-2xl border border-zinc-800 bg-zinc-900 p-1" role="tablist">
+        <button id="tabText" role="tab" aria-selected="true" class="tab-btn rounded-xl px-3 py-2.5 text-sm font-bold bg-zinc-800 text-white">🍔 Upgrade My Favorite Food</button>
+        <button id="tabScan" role="tab" aria-selected="false" class="tab-btn rounded-xl px-3 py-2.5 text-sm font-bold text-zinc-400 hover:text-white">📸 Scan Menu / Food Photo</button>
+      </div>
+
+      <!-- TAB 1: TEXT -->
+      <section id="panelText" class="mt-4">
+        <label for="foodInput" class="sr-only">Your favorite meal, snack or order</label>
+        <textarea id="foodInput" rows="2" maxlength="300" placeholder="e.g. 10 Chicken McNuggets and medium fries" class="w-full resize-none rounded-2xl border border-zinc-800 bg-zinc-900 px-4 py-3.5 text-base text-white placeholder-zinc-500 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30"></textarea>
+        <div class="chip-scroll mt-2 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1" id="chips"></div>
+      </section>
+
+      <!-- TAB 2: SCAN -->
+      <section id="panelScan" class="mt-4 hidden">
+        <input id="fileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+        <input id="fileInputGallery" type="file" accept="image/*" class="hidden" />
+        <div id="dropZone" class="rounded-2xl border-2 border-dashed border-zinc-700 bg-zinc-900/60 p-5 text-center">
+          <div id="previewWrap" class="hidden mb-3">
+            <img id="previewImg" alt="Selected menu or food" class="mx-auto max-h-56 rounded-xl object-contain" />
+          </div>
+          <div id="scanEmpty">
+            <div class="mx-auto mb-2 grid h-12 w-12 place-items-center rounded-2xl bg-emerald-500/10 text-2xl">📷</div>
+            <p class="font-semibold">Snap a menu, menu board or plate</p>
+            <p class="text-xs text-zinc-400 mt-1">We'll find the highest-protein, lowest-calorie order — or a homemade swap.</p>
+          </div>
+          <div class="mt-4 grid grid-cols-2 gap-2">
+            <button id="cameraBtn" class="rounded-xl bg-zinc-800 px-3 py-3 text-sm font-bold hover:bg-zinc-700">📸 Take Photo</button>
+            <button id="galleryBtn" class="rounded-xl bg-zinc-800 px-3 py-3 text-sm font-bold hover:bg-zinc-700">🖼️ Upload Image</button>
+          </div>
+          <input id="scanNote" maxlength="120" placeholder="Optional: what you're craving (e.g. 'something with fries')" class="mt-3 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-emerald-500" />
+        </div>
+      </section>
+
+      <!-- PREFERENCES -->
+      <section class="mt-4 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold">No Protein Powder</div>
+            <div class="text-xs text-zinc-400">Whole foods only: Greek yogurt, cottage cheese, egg whites, chicken, lean beef, tuna…</div>
+          </div>
+          <button id="powderToggle" role="switch" aria-checked="false" aria-label="No protein powder" class="relative h-7 w-12 shrink-0 rounded-full bg-zinc-700 transition-colors">
+            <span class="knob absolute left-1 top-1 h-5 w-5 rounded-full bg-white transition-transform"></span>
+          </button>
+        </div>
+        <div class="mt-4">
+          <div class="text-sm font-bold mb-2">Target</div>
+          <div class="flex flex-wrap gap-2" id="targetPills">
+            <button data-target="u400" class="pill rounded-full border px-3 py-1.5 text-xs font-bold">Under 400 kcal</button>
+            <button data-target="u600" class="pill rounded-full border px-3 py-1.5 text-xs font-bold">Under 600 kcal</button>
+            <button data-target="maxp" class="pill rounded-full border px-3 py-1.5 text-xs font-bold">Max Protein</button>
+            <button data-target="custom" class="pill rounded-full border px-3 py-1.5 text-xs font-bold">⚡ Custom Macros <span class="ml-1 rounded bg-emerald-500/20 px-1 text-[10px] text-emerald-300">PRO</span></button>
+          </div>
+          <div id="customMacros" class="hidden mt-3 grid grid-cols-2 gap-2">
+            <label class="text-xs text-zinc-400">Max calories
+              <input id="customKcal" type="number" inputmode="numeric" min="150" max="2000" value="500" class="mt-1 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white outline-none focus:border-emerald-500" />
+            </label>
+            <label class="text-xs text-zinc-400">Min protein (g)
+              <input id="customProtein" type="number" inputmode="numeric" min="0" max="200" value="40" class="mt-1 w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white outline-none focus:border-emerald-500" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <button id="hackBtn" class="glow mt-4 w-full rounded-2xl bg-emerald-500 px-4 py-4 text-base font-black text-zinc-950 hover:bg-emerald-400 active:scale-[.99] transition disabled:opacity-60">
+        <span id="hackLabel">⚡ Hack This Meal</span>
+      </button>
+      <p id="errorBox" class="hidden mt-3 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-200"></p>
+
+      <!-- LOADING -->
+      <section id="loading" class="hidden mt-5 space-y-3" aria-live="polite">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="shimmer h-40 rounded-2xl"></div>
+          <div class="shimmer h-40 rounded-2xl"></div>
+        </div>
+        <div class="shimmer h-28 rounded-2xl"></div>
+        <p class="text-center text-xs text-zinc-400" id="loadingText">Crunching macros…</p>
+      </section>
+
+      <!-- RESULTS -->
+      <section id="results" class="hidden mt-6 scroll-mt-28" aria-live="polite"></section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-zinc-800 py-6 text-center text-[11px] leading-relaxed text-zinc-500">
+      <p>Nutritional estimates and recipe swaps are for informational and culinary inspiration purposes only, not medical advice.</p>
+      <p class="mt-2">© <span id="year"></span> MenuHack AI · <button id="footerKey" class="underline hover:text-zinc-300">API key setup</button> · <button id="footerCode" class="underline hover:text-zinc-300">Have an unlock code?</button></p>
+    </footer>
+  </div>
+
+  <!-- API KEY MODAL -->
+  <div id="keyModal" class="modal hidden fixed inset-0 z-50 items-end sm:items-center justify-center bg-black/70 p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="keyTitle">
+    <div class="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border border-zinc-800 bg-zinc-900 p-5 fade-in">
+      <div class="flex items-start justify-between">
+        <h2 id="keyTitle" class="text-lg font-extrabold">🔑 AI Setup</h2>
+        <button class="close-modal text-zinc-400 hover:text-white text-2xl leading-none" aria-label="Close">×</button>
+      </div>
+      <p class="mt-1 text-sm text-zinc-400">Works instantly in <b class="text-zinc-200">Demo Mode</b>. For live AI on any meal or menu photo, paste a free Google AI Studio key.</p>
+      <ol class="mt-3 space-y-1 text-sm text-zinc-300 list-decimal list-inside">
+        <li>Open <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="text-emerald-400 underline">aistudio.google.com/app/apikey</a></li>
+        <li>Click <b>Create API key</b> (free tier, no card)</li>
+        <li>Paste it below — it stays on this device only</li>
+      </ol>
+      <label for="apiKeyInput" class="sr-only">Gemini API key</label>
+      <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" class="mt-4 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-3 text-sm text-white outline-none focus:border-emerald-500" />
+      <div class="mt-3 flex gap-2">
+        <button id="saveKeyBtn" class="flex-1 rounded-xl bg-emerald-500 px-3 py-3 text-sm font-extrabold text-zinc-950 hover:bg-emerald-400">Save & Test</button>
+        <button id="clearKeyBtn" class="rounded-xl border border-zinc-700 px-3 py-3 text-sm font-bold text-zinc-300 hover:bg-zinc-800">Use Demo Mode</button>
+      </div>
+      <p id="keyStatus" class="mt-2 text-xs text-zinc-400"></p>
+    </div>
+  </div>
+
+  <!-- PRO MODAL -->
+  <div id="proModal" class="modal hidden fixed inset-0 z-50 items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="proTitle">
+    <div class="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-emerald-500/30 bg-gradient-to-b from-zinc-900 to-zinc-950 p-5 fade-in">
+      <div class="flex items-start justify-between">
+        <span class="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300" id="proKicker">You've used your 3 free hacks</span>
+        <button class="close-modal text-zinc-400 hover:text-white text-2xl leading-none" aria-label="Close">×</button>
+      </div>
+      <h2 id="proTitle" class="mt-3 text-2xl font-black leading-tight">Unlock <span class="text-emerald-400">MenuHack Pro</span></h2>
+      <p class="mt-1 text-sm text-zinc-400">Every craving, hacked. Every menu, decoded.</p>
+      <div class="mt-4 flex items-end gap-1">
+        <span class="text-4xl font-black" id="proPrice">$9.99</span><span class="mb-1 text-sm text-zinc-400">/month · cancel anytime</span>
+      </div>
+      <ul class="mt-4 space-y-2 text-sm">
+        <li class="flex gap-2"><span class="text-emerald-400">✓</span><span><b>Unlimited scans & upgrades</b> — text and menu photos</span></li>
+        <li class="flex gap-2"><span class="text-emerald-400">✓</span><span><b>Unlimited Cheat-Code Vault</b> — save every hack</span></li>
+        <li class="flex gap-2"><span class="text-emerald-400">✓</span><span><b>Custom Macro Targets</b> — your exact calories & protein</span></li>
+        <li class="flex gap-2"><span class="text-emerald-400">✓</span><span>Exact order scripts for restaurants & drive-thrus</span></li>
+      </ul>
+      <div id="paypalArea" class="mt-5"></div>
+      <div class="mt-5 border-t border-zinc-800 pt-4">
+        <label for="codeInput" class="text-xs font-bold text-zinc-300">Already paid? Enter your unlock code</label>
+        <div class="mt-2 flex gap-2">
+          <input id="codeInput" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXX-XXXX" class="min-w-0 flex-1 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm uppercase tracking-wider text-white outline-none focus:border-emerald-500" />
+          <button id="redeemBtn" class="rounded-xl bg-zinc-100 px-4 py-2.5 text-sm font-extrabold text-zinc-950 hover:bg-white">Unlock</button>
+        </div>
+        <p id="codeStatus" class="mt-2 text-xs text-zinc-400"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- VAULT DRAWER -->
+  <div id="vaultOverlay" class="hidden fixed inset-0 z-40 bg-black/60"></div>
+  <aside id="vaultDrawer" class="drawer fixed right-0 top-0 z-50 h-full w-full max-w-sm translate-x-full border-l border-zinc-800 bg-zinc-950 p-4 overflow-y-auto" aria-label="My Cheat-Code Vault">
+    <div class="flex items-center justify-between pt-[env(safe-area-inset-top)]">
+      <h2 class="text-lg font-extrabold">🔐 My Cheat-Code Vault</h2>
+      <button id="vaultClose" class="text-zinc-400 hover:text-white text-2xl leading-none" aria-label="Close vault">×</button>
+    </div>
+    <p id="vaultLimit" class="mt-1 text-xs text-zinc-400"></p>
+    <div id="vaultList" class="mt-4 space-y-3"></div>
+  </aside>
+
+  <!-- TOAST -->
+  <div id="toast" class="pointer-events-none fixed bottom-[max(env(safe-area-inset-bottom),1rem)] left-1/2 z-[60] -translate-x-1/2 rounded-full bg-zinc-100 px-4 py-2 text-sm font-bold text-zinc-950 opacity-0 transition-opacity"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
